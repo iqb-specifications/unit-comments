@@ -1,0 +1,63 @@
+{
+  "$id": "unit-comments@0.1",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Unit comments.",
+  "description": "Specification for comments as part of the unit data.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Id to resolve references between comments",
+        "type": "number",
+        "examples": [
+          311558, 312235
+        ]
+      },
+      "body": {
+        "description": "Formatted Html text optional with embedded images",
+        "type": "string"
+      },
+      "commentator": {
+        "description": "Full name of person giving the comment",
+        "type": "string"
+      },
+      "parentComment": {
+        "description": "If this comment is a reply to another comment, its Id is given.",
+        "type": "number"
+      },
+      "isHidden": {
+        "description": "Comments can be hidden as a way of archiving old comments without deleting",
+        "type": "boolean",
+        "default": false
+      },
+      "createdAt": {
+        "description": "Timestamp of creation",
+        "type": "string",
+        "examples": [
+          "2026-04-09T13:15:10.977Z"
+        ]
+      },
+      "changedAt": {
+        "description": "Timestamp of last change",
+        "type": "string",
+        "examples": [
+          "2026-04-09T13:15:10.977Z"
+        ]
+      },
+      "itemUuids": {
+        "description": "References to items of the unit",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "examples": ["9139ae8f-2ad1-4ecd-8e97-5ce456bf2951"]
+      }
+    },
+    "required": [
+      "id",
+      "body"
+    ],
+    "additionalProperties": false
+  }
+}
