@@ -7,36 +7,62 @@ on:
     branches:
       - main
 
-name: Generate Html und Publish
+name: Generate HTML and Publish
 
 jobs:
-  deploy-build:
+  validate-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate schema and example data
+        run: npm run validate-schema
+      - name: Build HTML documentation
+        run: npm run generate_docs
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: validate-build
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
-      pages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-         node-version: 20
-      - name: Prepare repo
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build HTML documentation
         run: |
-          git fetch origin
-          git config --global user.email "mechtel@iqb.hu-berlin.de"
-          git config --global user.name "Martin Mechtel"
-          git checkout gh-pages
-          git reset --hard main
-      - name: Run html generation
-        run: |
-          npm ci
           npm run generate_docs
-          mv public docs
-      - name: Push changes
+      - name: Publish docs to gh-pages
         run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git fetch origin gh-pages:gh-pages || true
+          if git show-ref --verify --quiet refs/heads/gh-pages; then
+            git switch gh-pages
+          else
+            git switch --orphan gh-pages
+          fi
+          git reset --hard origin/main
+          rm -rf docs
+          mv public docs
           git add docs
-          git commit -m "update gh-pages"
-          git push -f
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if git diff --cached --quiet; then
+            echo "No documentation changes to publish."
+            exit 0
+          fi
+          git commit -m "Update generated docs"
+          git push origin gh-pages --force
