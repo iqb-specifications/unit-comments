@@ -1,5 +1,5 @@
 {
-  "$id": "unit-comments@0.1",
+  "$id": "unit-comments@0.2",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Unit comments.",
   "description": "Specification for comments as part of the unit data.",
@@ -9,22 +9,27 @@
     "properties": {
       "id": {
         "description": "Id to resolve references between comments",
-        "type": "number",
+        "type": "integer",
+        "minimum": 1,
         "examples": [
           311558, 312235
         ]
       },
       "body": {
-        "description": "Formatted Html text optional with embedded images",
-        "type": "string"
+        "description": "Formatted HTML fragment, optionally with embedded images. Consumers must sanitize before rendering.",
+        "type": "string",
+        "minLength": 1,
+        "contentMediaType": "text/html"
       },
       "commentator": {
         "description": "Full name of person giving the comment",
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       },
       "parentComment": {
         "description": "If this comment is a reply to another comment, its Id is given.",
-        "type": "number"
+        "type": "integer",
+        "minimum": 1
       },
       "isHidden": {
         "description": "Comments can be hidden as a way of archiving old comments without deleting",
@@ -32,15 +37,17 @@
         "default": false
       },
       "createdAt": {
-        "description": "Timestamp of creation",
+        "description": "RFC 3339 timestamp of creation",
         "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
         "examples": [
           "2026-04-09T13:15:10.977Z"
         ]
       },
       "changedAt": {
-        "description": "Timestamp of last change",
+        "description": "RFC 3339 timestamp of last change",
         "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
         "examples": [
           "2026-04-09T13:15:10.977Z"
         ]
@@ -48,10 +55,16 @@
       "itemUuids": {
         "description": "References to items of the unit",
         "type": "array",
+        "uniqueItems": true,
         "items": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
         },
-        "examples": ["9139ae8f-2ad1-4ecd-8e97-5ce456bf2951"]
+        "examples": [
+          [
+            "9139ae8f-2ad1-4ecd-8e97-5ce456bf2951"
+          ]
+        ]
       }
     },
     "required": [
